@@ -90,7 +90,6 @@ footer{background:var(--sea);color:#fff;text-align:center}
 .addr a,.mapfallback{color:var(--sea);font-weight:700}
 #como-chegar{background:color-mix(in srgb,var(--sea) 7%,var(--bg))}
 .mapwrap{position:relative;border-radius:18px;overflow:hidden;min-height:320px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center}
-.mapwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--sea);color:#fff;font:600 17px Fredoka,sans-serif;text-decoration:none}
 .btn.alt{background:var(--card);color:var(--sea);border:2px solid var(--sea)}
@@ -151,7 +150,7 @@ footer{background:var(--sea);color:#fff;text-align:center}
         </div>
       </div>
       <div class="done" id="done" role="status"><h3>Recebido! 🎉</h3><p id="doneTxt"></p><button class="send" id="again" type="button" style="padding:0 20px">Fazer outra inscrição</button></div>
-      <p class="addr"><span>📍</span><span><b>Endereço:</b> Rua Elizabeth Reganin Picoli, nº 55, Lote 5, Quadra 7, Itatiba – SP, CEP 13257-846. <a href="#como-chegar">Ver no mapa</a></span></p>
+      <p class="addr"><span>📍</span><span><b>Endereço:</b> Rua Elizabeth Reganin Picoli, nº 55, Lote 5, Quadra 7, Itatiba – SP, CEP 13257-846. <a href="#como-chegar">Como chegar</a></span></p>
     </div>
 
   <aside class="info" aria-label="Informações">
@@ -184,10 +183,6 @@ footer{background:var(--sea);color:#fff;text-align:center}
 <section class="band" id="como-chegar"><div class="wrap">
   <h2 class="sec">Como chegar</h2>
   <p class="lead">Rua Elizabeth Reganin Picoli, nº 55, Lote 5, Quadra 7, Itatiba – SP, CEP 13257-846</p>
-  <div class="mapwrap">
-    <iframe title="Mapa da casa no Google Maps" src="https://maps.google.com/maps?q=-22.96450349584951,-46.88660625054903&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    <a class="mapfallback" href="https://www.google.com/maps/search/?api=1&amp;query=-22.96450349584951,-46.88660625054903" target="_blank" rel="noopener">Abrir o mapa no Google Maps</a>
-  </div>
   <div class="go">
     <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=-22.96450349584951,-46.88660625054903" target="_blank" rel="noopener">Abrir no Google Maps</a>
     <a class="btn alt" href="https://waze.com/ul?ll=-22.96450349584951,-46.88660625054903&amp;navigate=yes" target="_blank" rel="noopener">Abrir no Waze</a>
