@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Férias em janeiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caloroso, de família, claro como um recado na geladeira
+   IDEA: o quadro de reservas da casa — um calendário de parede com as camas de cada noite
+   PICTURE: o próprio calendário, cada noite com fileira de "camas" (pontos) livres/ocupadas
+   COLOUR and TYPE: azul-mar dominante, sol amarelo de apoio, coral de alerta; Fredoka + Nunito
+   LAYOUT: título curto, calendário largo, painel do dia, formulário em uma coluna, informações */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#0e1a26);--ink:light-dark(#14263a,#e9eef4);--soft:light-dark(#5b6b7c,#9fb0c2);
+--sea:light-dark(#1d4e89,#7fb2ee);--seaD:light-dark(#163d6c,#2a5a92);--sun:#ffb000;--coral:light-dark(#d9482b,#ff8a6e);
+--card:light-dark(#ffffff,#152536);--line:light-dark(#e3e0d8,#24384d);--shut:light-dark(#efede7,#122030)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--sea);color:#fff;padding-bottom:clamp(64px,8vw,96px)}
+header h1{font-size:clamp(32px,6vw,50px)}
+header p{margin:.6em 0 0;max-width:60ch;color:#dce8f7;font-size:17px}
+.sunbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pill{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.board{background:var(--card);border-radius:20px;box-shadow:0 18px 40px -18px rgba(10,30,60,.35);padding:clamp(14px,2.4vw,26px);margin-top:calc(-1 * clamp(48px,7vw,80px))}
+.boardhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.boardhead h2{font-size:24px}.demo{font-size:13px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wd{font-size:13px;font-weight:700;color:var(--soft);text-align:center;padding-bottom:2px}
+.day{appearance:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 8px 10px;min-height:96px;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.day:hover{transform:translateY(-2px)}
+.day:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.day .n{font-family:Fredoka,sans-serif;font-size:22px;line-height:1}
+.day .st{font-size:13px;font-weight:700;line-height:1.2}
+.beds{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}
+.beds i{width:8px;height:8px;border-radius:2px;background:var(--line)}
+.beds i.f{background:var(--sea)}.beds i.x{background:transparent;border:1.5px dashed var(--sun)}
+.ok .st{color:var(--sea)}.few .st{color:light-dark(#9a6a00,#ffc94d)}.mat .st{color:light-dark(#9a6a00,#ffc94d)}.full .st{color:var(--coral)}
+.full{border-color:color-mix(in srgb,var(--coral) 45%,var(--line))}
+.shut{background:var(--shut);border-style:dashed;cursor:not-allowed}.shut .n{color:var(--soft)}.shut .st{color:var(--soft)}
+.empty{visibility:hidden}
+.day.sel{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 16%,var(--card))}
+.day.end{border-color:var(--sun)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:13px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.detail{margin-top:14px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--sea) 8%,var(--card));min-height:54px}
+.detail b{font-family:Fredoka,sans-serif;font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,48px);align-items:start}
+h2.sec{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.lead{color:var(--soft);margin:0 0 18px}
+form{display:grid;gap:14px}
+label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
+input,select,textarea{width:100%;font:16px Nunito,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
+textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.people{display:grid;gap:8px}
+.step{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.step small{display:block;color:var(--soft);font-weight:600;font-size:13px}
+.step .ctl{display:flex;align-items:center;gap:6px;flex:none}
+.step button{width:44px;height:44px;border-radius:12px;border:0;background:color-mix(in srgb,var(--sea) 12%,var(--card));color:var(--sea);font:600 22px Fredoka,sans-serif;cursor:pointer}
+.step output{width:28px;text-align:center;font:600 20px Fredoka,sans-serif}
+.sum{border-radius:14px;padding:14px 16px;background:color-mix(in srgb,var(--sun) 14%,var(--card));font-size:15px}
+.sum.bad{background:color-mix(in srgb,var(--coral) 14%,var(--card))}
+.send{min-height:52px;border:0;border-radius:14px;background:var(--sea);color:#fff;font:600 19px Fredoka,sans-serif;cursor:pointer}
+.send:disabled{opacity:.5;cursor:not-allowed}
+.done{display:none;padding:22px;border-radius:16px;background:color-mix(in srgb,var(--sea) 10%,var(--card))}
+.done h3{font-size:26px;margin-bottom:6px}
+.info{display:grid;gap:14px}
+.info article{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px}
+.info h3{font-size:20px;margin-bottom:6px;color:var(--sea)}
+.info ul{margin:0;padding-left:1.1em}.info li{margin:2px 0}
+.draft{font-size:13px;color:var(--soft);margin-top:8px}
+footer{background:var(--sea);color:#fff;text-align:center}
+.verse{margin:0 auto;max-width:640px}.verse p{font:500 clamp(22px,3.2vw,30px)/1.25 Fredoka,sans-serif;margin:0 0 10px;text-wrap:balance}.verse cite{font-style:normal;font-weight:700;color:var(--sun)}
+.addr{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:12px 14px;border-radius:12px;border:2px dashed var(--line);font-size:15px}
+.addr a,.mapfallback{color:var(--sea);font-weight:700}
+#como-chegar{background:color-mix(in srgb,var(--sea) 7%,var(--bg))}
+.mapwrap{position:relative;border-radius:18px;overflow:hidden;min-height:320px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center}
+.mapwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--sea);color:#fff;font:600 17px Fredoka,sans-serif;text-decoration:none}
+.btn.alt{background:var(--card);color:var(--sea);border:2px solid var(--sea)}
+.tips{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px}.tips h3{font-size:20px;margin-bottom:6px;color:var(--coral)}.tips ul{margin:0;padding-left:1.1em}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{gap:5px}.day{min-height:74px;padding:6px 5px;border-radius:10px}.day .n{font-size:18px}.day .st{font-size:11px}.beds i{width:5px;height:5px}.wd{font-size:11px}.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.day{transition:none}.day:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Férias na casa · 11 a 29 de janeiro</h1>
+  <p>Escolha as noites em que sua família quer vir. O calendário mostra quantas camas ainda estão livres em cada noite. Depois que você mandar, eu confirmo com vocês.</p>
+  <div class="sunbar"><span class="pill">11 camas garantidas</span><span class="pill">+5 lugares se você trouxer colchão</span><span class="pill">Até 3 dias e 2 noites por família</span></div>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="board">
+    <div class="boardhead"><h2>Noites disponíveis</h2><span class="demo" id="demo"></span></div>
+    <div class="grid" id="grid" aria-label="Calendário de noites"></div>
+    <div class="legend">
+      <span><i style="background:var(--sea)"></i>cama livre</span>
+      <span><i style="border:1.5px dashed var(--sun)"></i>camas cheias: traga colchão</span>
+    </div>
+    <div class="detail" id="detail" aria-live="polite">Toque numa noite para ver quem vai. Toque na noite de chegada e depois na de saída para preencher as datas.</div>
+  </div>
+</div></section>
+
+<section class="band" id="inscricao"><div class="wrap cols">
+  <div>
+    <h2 class="sec">Inscreva sua família</h2>
+    <p class="lead">Uma inscrição por família. Conte cada pessoa uma vez, na faixa de idade dela.</p>
+    <form id="f" novalidate>
+      <div><label for="nome">Família ou responsável</label><input id="nome" required autocomplete="name" placeholder="Ex.: Família Souza"></div>
+      <div><label for="tel">WhatsApp</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-0000"></div>
+      <div class="two">
+        <div><label for="ini">Chegada</label><select id="ini"></select></div>
+        <div><label for="fim">Saída</label><select id="fim"></select></div>
+      </div>
+      <div class="people" id="people"></div>
+      <div><label for="col">Você vai trazer colchão?</label>
+        <select id="col"><option value="Não">Não</option><option value="Solteiro">Sim, de solteiro</option><option value="Casal">Sim, de casal ou inflável de casal</option></select></div>
+      <div><label for="obs">Observações</label><textarea id="obs" placeholder="Horário de chegada, restrição alimentar, alguém que precisa de cama só para si…"></textarea></div>
+      <div class="sum" id="sum">Escolha as datas e quantas pessoas vão.</div>
+      <button class="send" id="send" type="submit" disabled>Enviar inscrição</button>
+    </form>
+    <div class="done" id="done" role="status"><h3>Recebido! 🎉</h3><p id="doneTxt"></p><button class="send" id="again" type="button" style="padding:0 20px">Fazer outra inscrição</button></div>
+    <p class="addr"><span>📍</span><span><b>Endereço:</b> Rua Elizabeth Reganin Picoli, nº 55, Lote 5, Quadra 7, Itatiba – SP, CEP 13257-846. <a href="#como-chegar">Ver no mapa</a></span></p>
+  </div>
+
+  <aside class="info" aria-label="Informações">
+    <h2 class="sec">Combinados da casa</h2>
+    <article><h3>Como dormimos</h3><ul>
+      <li>Cada família pode ficar até 3 dias e 2 noites.</li>
+      <li>Adultos e crianças de 6 anos ou mais ocupam uma cama.</li>
+      <li>Criança de 4 a 5 anos pode dormir no sofá (cabe uma).</li>
+      <li>Criança de até 3 anos dorme com os pais.</li>
+      <li>Quando as camas acabam, ainda tem espaço para mais 5 pessoas: 1 colchão de casal e 1 colchão de solteiro dentro da casa, e 1 casal na barraca. Mas nós não temos esses colchões. Você precisa trazer o seu.</li>
+    </ul></article>
+    <article><h3>O que levar</h3><ul>
+      <li>Lençol, travesseiro e cobertor</li><li>Toalha de banho</li><li>Itens de higiene pessoal</li><li>Remédios de uso pessoal</li><li>Protetor solar e repelente</li><li>Colchão, se combinarmos</li>
+    </ul><p class="draft">Rascunho: lista completa em breve.</p></article>
+    <article><h3>Comida</h3><ul>
+      <li>Você é nosso convidado: não há contribuição financeira com a casa.</li>
+      <li>A comida é compartilhada e combinada antes, todos juntos, conforme o que dá para fazer.</li>
+      <li>Cada família traz: <b>1 prato de comida, 1 kg de carne e 1 bebida</b>.</li>
+    </ul><p style="margin:8px 0 0">Nada muito elaborado: a prioridade é ficarmos juntos. Então vamos de simples e bem feito.</p></article>
+    <article><h3>Organização</h3><ul>
+      <li>A limpeza da casa é responsabilidade de todos.</li>
+      <li>As tarefas serão divididas entre quem estiver lá.</li>
+    </ul><p style="margin:8px 0 0">Preguiça aqui é igual pernilongo: não é bem-vinda. Quem não ajudar vai ser gentilmente convidado a ajudar em dobro e ganha o cargo vitalício de lavador oficial de louça, sem direito a férias. 😄</p></article>
+  </aside>
+</div></section>
+<section class="band" id="como-chegar"><div class="wrap">
+  <h2 class="sec">Como chegar</h2>
+  <p class="lead">Rua Elizabeth Reganin Picoli, nº 55, Lote 5, Quadra 7, Itatiba – SP, CEP 13257-846</p>
+  <div class="mapwrap">
+    <iframe title="Mapa da casa no Google Maps" src="https://maps.google.com/maps?q=-22.96450349584951,-46.88660625054903&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <a class="mapfallback" href="https://www.google.com/maps/search/?api=1&amp;query=-22.96450349584951,-46.88660625054903" target="_blank" rel="noopener">Abrir o mapa no Google Maps</a>
+  </div>
+  <div class="go">
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=-22.96450349584951,-46.88660625054903" target="_blank" rel="noopener">Abrir no Google Maps</a>
+    <a class="btn alt" href="https://waze.com/ul?ll=-22.96450349584951,-46.88660625054903&amp;navigate=yes" target="_blank" rel="noopener">Abrir no Waze</a>
+  </div>
+  <article class="tips"><h3>Atenção: o número da rua está errado no GPS</h3><ul>
+    <li>Procure no GPS a <b>Rua Vitório Picoli</b>.</li>
+    <li>A casa fica na parte mais alta da rua, atrás da caixa d'água do bairro.</li>
+    <li>O jeito mais fácil: use os botões acima. Eles levam direto ao portão.</li>
+    <li>Coordenadas do portão: <b>-22.96450349584951, -46.88660625054903</b></li>
+  </ul></article>
+</div></section>
+</main>
+<footer class="band"><blockquote class="verse"><p>“Amai-vos cordialmente uns aos outros com amor fraternal.”</p><cite>Romanos 12:10</cite></blockquote></footer>
+
+<script>
+{
+// Para publicar fora do Google (ex.: GitHub Pages), cole aqui o link /exec do App da Web:
+const API_URL = '';
+const live = typeof google !== 'undefined' && google.script && google.script.run;
+const remote = !live && /^https:\/\/script\.google\.com\//.test(API_URL);
+const api = {
+  get(ok, fail){
+    if (live) return google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getData();
+    if (remote) return fetch(API_URL + '?action=data').then(r => r.json()).then(ok).catch(fail);
+    ok(demoData());
+  },
+  send(p, ok, fail){
+    if (live) return google.script.run.withSuccessHandler(ok).withFailureHandler(fail).submit(p);
+    if (remote) return fetch(API_URL, {method:'POST', body: JSON.stringify(p)}).then(r => r.json()).then(j => j.ok ? ok(j) : fail(new Error(j.error || 'erro'))).catch(fail);
+    setTimeout(ok, 500);
+  }
+};
+const DOW = ['dom','seg','ter','qua','qui','sex','sáb'];
+const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fmt = s => { const d = pd(s); return DOW[d.getDay()] + ', ' + d.getDate() + ' ' + MES[d.getMonth()]; };
+const addDay = (s,n) => { const d = pd(s); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+
+function demoData(){
+  const days = []; let s = '2027-01-11';
+  const fam = {'2027-01-15':['Família Souza'],'2027-01-16':['Família Souza','Tia Rosa e Beto'],'2027-01-17':['Família Souza','Tia Rosa e Beto','Primos Lima'],'2027-01-22':['Família Andrade'],'2027-01-23':['Família Andrade','Família Costa'],'2027-01-24':['Família Andrade','Família Costa']};
+  const used = {'2027-01-15':4,'2027-01-16':6,'2027-01-17':7,'2027-01-22':3,'2027-01-23':7,'2027-01-24':7};
+  const shut = ['2027-01-11','2027-01-19','2027-01-20','2027-01-21'];
+  for (let i=0;i<18;i++){ days.push({date:s, fechado:shut.includes(s), livres:Math.max(0,7-(used[s]||0)), extras:(used[s]||0)>7?5-((used[s]||0)-7):5, familias:fam[s]||[]}); s = addDay(s,1); }
+  return {days, demo:true, limites:{padrao:2, excecoes:[{nome:'flavia',max:18},{nome:'ricardo',max:1},{nome:'joao',max:1}]}};
+}
+
+const norm = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function maxN(){ const L = (D && D.limites) || {padrao:2, excecoes:[]}; const n = norm($('nome').value); const e = L.excecoes.find(x => x.nome && n.includes(norm(x.nome))); return e ? e.max : L.padrao; }
+let D = null, sel = {ini:null, fim:null}, cnt = {ad:0, c6:0, c45:0, c3:0};
+const $ = id => document.getElementById(id);
+
+function status(d){
+  if (d.fechado) return ['shut','Indisponível'];
+  if (d.livres >= 3) return ['ok', d.livres + ' livres'];
+  if (d.livres > 0) return ['few', d.livres === 1 ? '1 livre' : '2 livres'];
+  if (d.extras > 0) return ['mat','Traga colchão'];
+  return ['full','Lotado'];
+}
+
+function renderGrid(){
+  const first = pd(D.days[0].date).getDay(); const lead = (first + 6) % 7;
+  let h = ['seg','ter','qua','qui','sex','sáb','dom'].map(w => '<div class="wd">'+w+'</div>').join('');
+  for (let i=0;i<lead;i++) h += '<div class="day empty" aria-hidden="true"></div>';
+  h += D.days.map(d => {
+    const [cls, txt] = status(d); const n = pd(d.date).getDate();
+    const inR = sel.ini && d.date >= sel.ini && (sel.fim ? d.date < sel.fim : d.date === sel.ini);
+    const beds = d.fechado ? '' : '<div class="beds" aria-hidden="true">' + '<i class="f"></i>'.repeat(Math.min(d.livres,11)) + '<i class="x"></i>'.repeat(d.livres===0?Math.min(d.extras,5):0) + '</div>';
+    return '<button type="button" class="day '+cls+(inR?' sel':'')+'" data-d="'+d.date+'" aria-label="'+esc(fmt(d.date)+': '+txt)+'"'+(d.fechado?' aria-disabled="true"':'')+'><span class="n">'+n+'</span><span class="st">'+esc(txt)+'</span>'+beds+'</button>';
+  }).join('');
+  h += '<div class="day shut" style="cursor:default"><span class="n">29</span><span class="st">Volta</span></div>';
+  $('grid').innerHTML = h;
+}
+
+function showDetail(date){
+  const d = D.days.find(x => x.date === date); if (!d) return;
+  const el = $('detail'); el.textContent = '';
+  const b = document.createElement('b'); b.textContent = fmt(date) + ' · '; el.appendChild(b);
+  if (d.fechado){ el.append('noite indisponível.'); return; }
+  const [cls,txt] = status(d);
+  if (cls === 'mat') el.append('As camas estão cheias. Ainda tem espaço no chão ou na barraca. Para vir nesta noite, você precisa trazer seu colchão. ');
+  else if (cls === 'full') el.append('A casa está cheia. Não tem mais espaço, nem com colchão. ');
+  else el.append(txt + '. ');
+  el.append(( d.familias.length ? 'Quem já vai: ' + d.familias.join(', ') + '.' : 'Ninguém inscrito ainda.'));
+}
+
+function fillSelects(){
+  const open = D.days.filter(d => !d.fechado);
+  $('ini').innerHTML = '<option value="">Escolha</option>' + open.map(d => '<option value="'+d.date+'"'+(d.date===sel.ini?' selected':'')+'>'+esc(fmt(d.date))+'</option>').join('');
+  const outs = []; if (sel.ini){ const lim = addDay(sel.ini, maxN()); for (let s = addDay(sel.ini,1); s <= '2027-01-29' && s <= lim; s = addDay(s,1)) outs.push(s); }
+  $('fim').innerHTML = '<option value="">Escolha</option>' + outs.map(s => '<option value="'+s+'"'+(s===sel.fim?' selected':'')+'>'+esc(fmt(s))+'</option>').join('');
+  $('fim').disabled = !sel.ini;
+}
+
+const GROUPS = [['ad','Adultos',''],['c6','Crianças de 6 anos ou mais','ocupam cama'],['c45','Crianças de 4 a 5 anos','podem dormir no sofá'],['c3','Crianças de até 3 anos','dormem com os pais']];
+function renderPeople(){
+  $('people').innerHTML = GROUPS.map(([k,t,s]) => '<div class="step"><div>'+t+(s?'<small>'+s+'</small>':'')+'</div><div class="ctl"><button type="button" data-k="'+k+'" data-v="-1" aria-label="Menos '+t+'">−</button><output id="o-'+k+'">'+cnt[k]+'</output><button type="button" data-k="'+k+'" data-v="1" aria-label="Mais '+t+'">+</button></div></div>').join('');
+}
+
+function summary(){
+  const el = $('sum'), btn = $('send'); el.classList.remove('bad');
+  const total = cnt.ad + cnt.c6 + cnt.c45 + cnt.c3, beds = cnt.ad + cnt.c6 + cnt.c45;
+  if (!sel.ini || !sel.fim || !total){ el.textContent = 'Escolha as datas e quantas pessoas vão.'; btn.disabled = true; return; }
+  const nights = D.days.filter(d => d.date >= sel.ini && d.date < sel.fim);
+  const closed = nights.filter(d => d.fechado);
+  if (closed.length){ el.classList.add('bad'); el.textContent = 'Essas datas incluem noite indisponível (' + closed.map(d => fmt(d.date)).join(', ') + '). Escolha outro período.'; btn.disabled = true; return; }
+  const sofa = cnt.c45 > 0 ? 1 : 0, need = Math.max(0, beds - sofa);
+  const tight = nights.filter(d => d.livres < need);
+  const mx = maxN(); if (nights.length > mx){ el.classList.add('bad'); el.textContent = 'O máximo é ' + mx + (mx === 1 ? ' noite' : ' noites') + ' por família. Escolha uma saída mais cedo.'; btn.disabled = true; return; }
+  let t = nights.length + (nights.length === 1 ? ' noite' : ' noites') + ' · ' + total + (total === 1 ? ' pessoa' : ' pessoas') + ', ' + need + (need === 1 ? ' cama' : ' camas') + (sofa ? ' + sofá' : '') + '.';
+  if (tight.length){ el.classList.add('bad'); t += ' Em ' + tight.map(d => fmt(d.date)).join(', ') + ' não tem cama para todos' + ($('col').value === 'Não' ? '. Para vir, você precisa trazer colchão. Se puder trazer, marque abaixo.' : '. Você vai trazer colchão, então pode dar certo. Eu confirmo com vocês.'); }
+  else t += ' Tem lugar! Eu confirmo pelo WhatsApp.';
+  el.textContent = t; btn.disabled = !$('nome').value.trim();
+}
+
+function setRange(date){
+  const d = D.days.find(x => x.date === date); showDetail(date);
+  if (!d || d.fechado) return;
+  if (!sel.ini || sel.fim || date <= sel.ini){ sel = {ini:date, fim:null}; }
+  else { const lim = addDay(sel.ini, maxN()); const f = addDay(date, 1); sel.fim = f > lim ? lim : f; }
+  fillSelects(); renderGrid(); summary();
+}
+
+function boot(data){
+  D = data; $('demo').textContent = data.demo ? 'Dados de exemplo: a versão publicada mostra as inscrições reais.' : '';
+  renderGrid(); fillSelects(); renderPeople(); summary();
+}
+
+$('grid').addEventListener('click', e => { const b = e.target.closest('.day[data-d]'); if (b) setRange(b.dataset.d); });
+$('people').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; cnt[k] = Math.max(0, Math.min(20, cnt[k] + Number(b.dataset.v))); $('o-'+k).textContent = cnt[k]; summary(); });
+$('ini').addEventListener('change', e => { sel = {ini:e.target.value || null, fim:null}; fillSelects(); renderGrid(); summary(); });
+$('fim').addEventListener('change', e => { sel.fim = e.target.value || null; renderGrid(); summary(); });
+$('col').addEventListener('input', summary);
+$('nome').addEventListener('input', () => { if (sel.ini && sel.fim && sel.fim > addDay(sel.ini, maxN())) sel.fim = addDay(sel.ini, maxN()); fillSelects(); renderGrid(); summary(); });
+
+$('f').addEventListener('submit', e => {
+  summary();
+  e.preventDefault(); const btn = $('send'); if (btn.disabled) return;
+  const payload = {nome:$('nome').value.trim(), tel:$('tel').value.trim(), chegada:sel.ini, saida:sel.fim, adultos:cnt.ad, c6:cnt.c6, c45:cnt.c45, c3:cnt.c3, colchao:$('col').value, obs:$('obs').value.trim()};
+  const ok = () => { $('f').style.display = 'none'; $('done').style.display = 'block'; $('doneTxt').textContent = payload.nome + ', anotei ' + fmt(payload.chegada) + ' até ' + fmt(payload.saida) + '. Eu confirmo com vocês pelo WhatsApp.'; if (live || remote) api.get(boot, () => {}); };
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  api.send(payload, ok, err => { btn.disabled = false; btn.textContent = 'Enviar inscrição'; $('sum').classList.add('bad'); $('sum').textContent = 'Não consegui enviar: ' + (err && err.message ? err.message : 'tente de novo.'); });
+});
+$('again').addEventListener('click', () => { $('f').reset(); sel = {ini:null, fim:null}; cnt = {ad:0,c6:0,c45:0,c3:0}; $('f').style.display = ''; $('done').style.display = 'none'; $('send').textContent = 'Enviar inscrição'; boot(D); });
+
+api.get(boot, () => boot(demoData()));
+}
+</script>
+</body>
+</html>
