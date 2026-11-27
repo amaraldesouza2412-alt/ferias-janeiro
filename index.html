@@ -149,7 +149,7 @@ footer{background:var(--sea);color:#fff;text-align:center}
           <button class="send" id="send" type="submit" disabled>Enviar inscrição</button>
         </div>
       </div>
-      <div class="done" id="done" role="status"><h3>Recebido! 🎉</h3><p id="doneTxt"></p><button class="send" id="again" type="button" style="padding:0 20px">Fazer outra inscrição</button></div>
+      <div class="done" id="done" role="status"><h3>Recebido! 🎉</h3><p id="doneTxt"></p><p style="margin:12px 0 8px;font-weight:700">Salve na sua agenda:</p><div class="go" style="margin-top:0"><a class="btn" id="calG" href="#" target="_blank" rel="noopener">Google Agenda</a><a class="btn alt" id="calI" href="#" download="ferias-itatiba.ics">iPhone / Outlook</a></div><button class="send" id="again" type="button" style="padding:0 20px">Fazer outra inscrição</button></div>
       <p class="addr"><span>📍</span><span><b>Endereço:</b> Rua Elizabeth Reganin Picoli, nº 55, Lote 5, Quadra 7, Itatiba – SP, CEP 13257-846. <a href="#como-chegar">Como chegar</a></span></p>
     </div>
 
@@ -287,6 +287,16 @@ function explain(){
   el.hidden = false;
 }
 
+function setCal(p){
+  const ymd = x => x.replace(/-/g, '');
+  const title = 'Férias em Itatiba (casa da Gabi)';
+  const local = 'Rua Elizabeth Reganin Picoli, nº 55, Lote 5, Quadra 7, Itatiba - SP';
+  const info = 'Inscrição enviada. A Gabi confirma pelo WhatsApp. Levar: 1 prato, 1 kg de carne, 1 bebida, cobertor e repelente. Tomadas 220V. No GPS, procure a Rua Vitório Picoli.';
+  $('calG').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=' + ymd(p.chegada) + '/' + ymd(addDay(p.saida, 1)) + '&location=' + encodeURIComponent(local) + '&details=' + encodeURIComponent(info);
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ferias-janeiro//PT','BEGIN:VEVENT','UID:' + Date.now() + '@ferias-janeiro','DTSTAMP:' + new Date().toISOString().replace(/[-:]/g,'').slice(0,15) + 'Z','DTSTART;VALUE=DATE:' + ymd(p.chegada),'DTEND;VALUE=DATE:' + ymd(addDay(p.saida, 1)),'SUMMARY:' + title,'LOCATION:' + local.replace(/,/g,'\\,'),'DESCRIPTION:' + info.replace(/,/g,'\\,'),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  $('calI').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+}
+
 function fillSelects(){
   const open = D.days.filter(d => !d.fechado);
   $('ini').innerHTML = '<option value="">Escolha</option>' + open.map(d => '<option value="'+d.date+'"'+(d.date===sel.ini?' selected':'')+'>'+esc(fmt(d.date))+'</option>').join('');
@@ -341,7 +351,7 @@ $('f').addEventListener('submit', e => {
   summary();
   e.preventDefault(); const btn = $('send'); if (btn.disabled) return;
   const payload = {nome:$('nome').value.trim(), tel:$('tel').value.trim(), chegada:sel.ini, saida:sel.fim, adultos:cnt.ad, c6:cnt.c6, c45:cnt.c45, c3:cnt.c3, colchao:$('col').value, obs:$('obs').value.trim(), maisDias: $('mais').checked ? 'Sim' : ''};
-  const ok = () => { $('board').style.display = 'none'; $('step3').style.display = 'none'; $('done').style.display = 'block'; $('done').scrollIntoView({block:'center'}); $('doneTxt').textContent = payload.nome + ', anotei ' + fmt(payload.chegada) + ' até ' + fmt(payload.saida) + '. Eu confirmo com vocês pelo WhatsApp.'; if (live || remote) api.get(boot, () => {}); };
+  const ok = () => { $('board').style.display = 'none'; $('step3').style.display = 'none'; $('done').style.display = 'block'; $('done').scrollIntoView({block:'center'}); $('doneTxt').textContent = payload.nome + ', anotei ' + fmt(payload.chegada) + ' até ' + fmt(payload.saida) + '. Eu confirmo com vocês pelo WhatsApp.'; setCal(payload); if (live || remote) api.get(boot, () => {}); };
   btn.disabled = true; btn.textContent = 'Enviando…';
   api.send(payload, ok, err => { btn.disabled = false; btn.textContent = 'Enviar inscrição'; $('sum').classList.add('bad'); $('sum').textContent = 'Não consegui enviar: ' + (err && err.message ? err.message : 'tente de novo.'); });
 });
