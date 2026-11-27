@@ -61,6 +61,7 @@ h2.sec.stp{font-size:clamp(26px,3.4vw,34px)}
 .grid.locked{opacity:.45}
 .more{display:grid;gap:8px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--sea) 6%,var(--card))}
 .check{display:flex;align-items:center;gap:10px;margin:0;min-height:44px;cursor:pointer}.check input{width:22px;height:22px;min-height:0;accent-color:var(--sea)}
+.explain{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--sun) 18%,var(--card));font-weight:700;font-size:17px}
 .hint{margin:0;font-size:14px;color:var(--soft)}
 label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
 input,select,textarea{width:100%;font:16px Nunito,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
@@ -122,11 +123,12 @@ footer{background:var(--sea);color:#fff;text-align:center}
       <span><i style="background:var(--sea)"></i>cama livre</span>
       <span><i style="border:1.5px dashed var(--sun)"></i>camas cheias: traga colchão</span>
     </div>
-    <div class="detail" id="detail" aria-live="polite">Toque na noite de chegada e depois na última noite que vai dormir.</div>
+    <div class="detail" id="detail" aria-live="polite">Toque no dia que você chega e depois no último dia em que vai dormir aqui.</div>
     <div class="two" style="margin-top:14px">
-      <div><label for="ini">Chegada</label><select id="ini"></select></div>
-      <div><label for="fim">Saída</label><select id="fim"></select></div>
+      <div><label for="ini">Dia que chega</label><select id="ini"></select></div>
+      <div><label for="fim">Dia que vai embora</label><select id="fim"></select></div>
     </div>
+    <p class="explain" id="explica" hidden></p>
   </div>
 
   <div class="cols" style="margin-top:clamp(24px,4vw,48px)">
@@ -260,7 +262,8 @@ function renderGrid(){
   $('grid').classList.toggle('locked', !named); lm.classList.toggle('wait', !named);
   $('ini').disabled = !named; if (!named) $('fim').disabled = true;
   if (!named) lm.textContent = 'Escreva o nome da família acima para liberar o calendário.';
-  else { const m = maxN(); lm.textContent = 'Você pode escolher até ' + m + (m === 1 ? ' noite.' : ' noites.'); }
+  else { const m = maxN(); lm.textContent = m >= 18 ? 'Você pode escolher o período que quiser.' : 'Você pode ficar até ' + (m + 1) + ' dias (' + m + (m === 1 ? ' noite' : ' noites') + ' dormindo).'; }
+  explain();
 }
 
 function showDetail(date){
@@ -273,6 +276,17 @@ function showDetail(date){
   else if (cls === 'full') el.append('A casa está cheia. Não tem mais espaço, nem com colchão. ');
   else el.append(txt + '. ');
   el.append(( d.familias.length ? 'Quem já vai: ' + d.familias.join(', ') + '.' : 'Ninguém inscrito ainda.'));
+}
+
+function explain(){
+  const el = $('explica');
+  if (!sel.ini || !sel.fim){ el.hidden = true; return; }
+  const W = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+  const L = x => { const d = pd(x); return W[d.getDay()] + ', dia ' + d.getDate(); };
+  const ns = []; for (let s = sel.ini; s < sel.fim; s = addDay(s,1)) ns.push(L(s));
+  const dias = ns.length + 1;
+  el.textContent = 'Legal! Você chega ' + L(sel.ini) + '. Dorme ' + (ns.length === 1 ? 'na noite de ' + ns[0] : 'nas noites de ' + ns.slice(0,-1).join(', ') + ' e ' + ns[ns.length-1]) + '. Vai embora ' + L(sel.fim) + '. São ' + dias + ' dias e ' + ns.length + (ns.length === 1 ? ' noite.' : ' noites.');
+  el.hidden = false;
 }
 
 function fillSelects(){
