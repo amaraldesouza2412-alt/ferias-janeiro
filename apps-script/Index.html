@@ -54,7 +54,14 @@ header p{margin:.6em 0 0;max-width:60ch;color:#dce8f7;font-size:17px}
 .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,48px);align-items:start}
 h2.sec{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
 .lead{color:var(--soft);margin:0 0 18px}
-form{display:grid;gap:14px}
+.fields{display:grid;gap:14px}
+h2.stp{display:flex;align-items:center;gap:10px;font-size:24px;margin-bottom:12px}h2.stp span{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sun);color:#14263a;display:grid;place-items:center;font-size:19px}
+h2.sec.stp{font-size:clamp(26px,3.4vw,34px)}
+.limit{margin:0 0 12px;font-weight:700;color:var(--sea)}.limit.wait{color:var(--soft);font-weight:600}
+.grid.locked{opacity:.45}
+.more{display:grid;gap:8px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--sea) 6%,var(--card))}
+.check{display:flex;align-items:center;gap:10px;margin:0;min-height:44px;cursor:pointer}.check input{width:22px;height:22px;min-height:0;accent-color:var(--sea)}
+.hint{margin:0;font-size:14px;color:var(--soft)}
 label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
 input,select,textarea{width:100%;font:16px Nunito,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
 textarea{min-height:80px;resize:vertical}
@@ -95,49 +102,59 @@ footer{background:var(--sea);color:#fff;text-align:center}
 <body>
 <header class="band"><div class="wrap">
   <h1>Férias na casa · 11 a 29 de janeiro</h1>
-  <p>Escolha as noites em que sua família quer vir. O calendário mostra quantas camas ainda estão livres em cada noite. Depois que você mandar, eu confirmo com vocês.</p>
-  <div class="sunbar"><span class="pill">11 camas garantidas</span><span class="pill">+5 lugares se você trouxer colchão</span><span class="pill">Até 3 dias e 2 noites por família</span></div>
+  <p>Primeiro escreva o nome da sua família. Depois escolha as noites no calendário: ele mostra quantas camas estão livres. Eu confirmo com vocês pelo WhatsApp.</p>
+  <div class="sunbar"><span class="pill">11 camas garantidas</span><span class="pill">+5 lugares se você trouxer colchão</span></div>
 </div></header>
 
 <main>
-<section class="band" style="padding-top:0"><div class="wrap">
-  <div class="board">
-    <div class="boardhead"><h2>Noites disponíveis</h2><span class="demo" id="demo"></span></div>
+<section class="band" style="padding-top:0" id="inscricao"><div class="wrap">
+<form id="f" novalidate>
+  <div class="board" id="board">
+    <h2 class="stp"><span>1</span>Quem vai?</h2>
+    <div class="two">
+      <div><label for="nome">Família ou responsável</label><input id="nome" required autocomplete="name" placeholder="Ex.: Família Souza"></div>
+      <div><label for="tel">WhatsApp</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-0000"></div>
+    </div>
+    <div class="boardhead" style="margin-top:22px"><h2 class="stp"><span>2</span>Escolha as noites</h2><span class="demo" id="demo"></span></div>
+    <p class="limit" id="limit">Escreva o nome da família acima para liberar o calendário.</p>
     <div class="grid" id="grid" aria-label="Calendário de noites"></div>
     <div class="legend">
       <span><i style="background:var(--sea)"></i>cama livre</span>
       <span><i style="border:1.5px dashed var(--sun)"></i>camas cheias: traga colchão</span>
     </div>
-    <div class="detail" id="detail" aria-live="polite">Toque numa noite para ver quem vai. Toque na noite de chegada e depois na de saída para preencher as datas.</div>
+    <div class="detail" id="detail" aria-live="polite">Toque na noite de chegada e depois na última noite que vai dormir.</div>
+    <div class="two" style="margin-top:14px">
+      <div><label for="ini">Chegada</label><select id="ini"></select></div>
+      <div><label for="fim">Saída</label><select id="fim"></select></div>
+    </div>
   </div>
-</div></section>
 
-<section class="band" id="inscricao"><div class="wrap cols">
-  <div>
-    <h2 class="sec">Inscreva sua família</h2>
-    <p class="lead">Uma inscrição por família. Conte cada pessoa uma vez, na faixa de idade dela.</p>
-    <form id="f" novalidate>
-      <div><label for="nome">Família ou responsável</label><input id="nome" required autocomplete="name" placeholder="Ex.: Família Souza"></div>
-      <div><label for="tel">WhatsApp</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-0000"></div>
-      <div class="two">
-        <div><label for="ini">Chegada</label><select id="ini"></select></div>
-        <div><label for="fim">Saída</label><select id="fim"></select></div>
+  <div class="cols" style="margin-top:clamp(24px,4vw,48px)">
+    <div>
+      <div id="step3">
+        <h2 class="sec stp"><span>3</span>Quantas pessoas?</h2>
+        <p class="lead">Conte cada pessoa uma vez, na faixa de idade dela.</p>
+        <div class="fields">
+          <div class="people" id="people"></div>
+          <div><label for="col">Você vai trazer colchão?</label>
+            <select id="col"><option value="Não">Não</option><option value="Solteiro">Sim, de solteiro</option><option value="Casal">Sim, de casal ou inflável de casal</option></select></div>
+          <div><label for="obs">Observações</label><textarea id="obs" placeholder="Horário de chegada, restrição alimentar, alguém que precisa de cama só para si…"></textarea></div>
+          <div class="more">
+            <label class="check"><input type="checkbox" id="mais"> Quero ficar mais dias</label>
+            <p class="hint">Marque se gostaria de ficar mais tempo. Depois eu vejo e combino com você.</p>
+            <p class="hint">Vai voltar em outro dia? Depois de enviar, toque em "Fazer outra inscrição".</p>
+          </div>
+          <div class="sum" id="sum">Escolha as datas e quantas pessoas vão.</div>
+          <button class="send" id="send" type="submit" disabled>Enviar inscrição</button>
+        </div>
       </div>
-      <div class="people" id="people"></div>
-      <div><label for="col">Você vai trazer colchão?</label>
-        <select id="col"><option value="Não">Não</option><option value="Solteiro">Sim, de solteiro</option><option value="Casal">Sim, de casal ou inflável de casal</option></select></div>
-      <div><label for="obs">Observações</label><textarea id="obs" placeholder="Horário de chegada, restrição alimentar, alguém que precisa de cama só para si…"></textarea></div>
-      <div class="sum" id="sum">Escolha as datas e quantas pessoas vão.</div>
-      <button class="send" id="send" type="submit" disabled>Enviar inscrição</button>
-    </form>
-    <div class="done" id="done" role="status"><h3>Recebido! 🎉</h3><p id="doneTxt"></p><button class="send" id="again" type="button" style="padding:0 20px">Fazer outra inscrição</button></div>
-    <p class="addr"><span>📍</span><span><b>Endereço:</b> Rua Elizabeth Reganin Picoli, nº 55, Lote 5, Quadra 7, Itatiba – SP, CEP 13257-846. <a href="#como-chegar">Ver no mapa</a></span></p>
-  </div>
+      <div class="done" id="done" role="status"><h3>Recebido! 🎉</h3><p id="doneTxt"></p><button class="send" id="again" type="button" style="padding:0 20px">Fazer outra inscrição</button></div>
+      <p class="addr"><span>📍</span><span><b>Endereço:</b> Rua Elizabeth Reganin Picoli, nº 55, Lote 5, Quadra 7, Itatiba – SP, CEP 13257-846. <a href="#como-chegar">Ver no mapa</a></span></p>
+    </div>
 
   <aside class="info" aria-label="Informações">
     <h2 class="sec">Combinados da casa</h2>
     <article><h3>Como dormimos</h3><ul>
-      <li>Cada família pode ficar até 3 dias e 2 noites.</li>
       <li>Adultos e crianças de 6 anos ou mais ocupam uma cama.</li>
       <li>Criança de 4 a 5 anos pode dormir no sofá (cabe uma).</li>
       <li>Criança de até 3 anos dorme com os pais.</li>
@@ -156,6 +173,8 @@ footer{background:var(--sea);color:#fff;text-align:center}
       <li>As tarefas serão divididas entre quem estiver lá.</li>
     </ul><p style="margin:8px 0 0">Preguiça aqui é igual pernilongo: não é bem-vinda. Quem não ajudar vai ser gentilmente convidado a ajudar em dobro e ganha o cargo vitalício de lavador oficial de louça, sem direito a férias. 😄</p></article>
   </aside>
+  </div>
+</form>
 </div></section>
 <section class="band" id="como-chegar"><div class="wrap">
   <h2 class="sec">Como chegar</h2>
@@ -237,6 +256,11 @@ function renderGrid(){
   }).join('');
   h += '<div class="day shut" style="cursor:default"><span class="n">29</span><span class="st">Volta</span></div>';
   $('grid').innerHTML = h;
+  const named = !!$('nome').value.trim(), lm = $('limit');
+  $('grid').classList.toggle('locked', !named); lm.classList.toggle('wait', !named);
+  $('ini').disabled = !named; if (!named) $('fim').disabled = true;
+  if (!named) lm.textContent = 'Escreva o nome da família acima para liberar o calendário.';
+  else { const m = maxN(); lm.textContent = 'Você pode escolher até ' + m + (m === 1 ? ' noite.' : ' noites.'); }
 }
 
 function showDetail(date){
@@ -256,7 +280,7 @@ function fillSelects(){
   $('ini').innerHTML = '<option value="">Escolha</option>' + open.map(d => '<option value="'+d.date+'"'+(d.date===sel.ini?' selected':'')+'>'+esc(fmt(d.date))+'</option>').join('');
   const outs = []; if (sel.ini){ const lim = addDay(sel.ini, maxN()); for (let s = addDay(sel.ini,1); s <= '2027-01-29' && s <= lim; s = addDay(s,1)) outs.push(s); }
   $('fim').innerHTML = '<option value="">Escolha</option>' + outs.map(s => '<option value="'+s+'"'+(s===sel.fim?' selected':'')+'>'+esc(fmt(s))+'</option>').join('');
-  $('fim').disabled = !sel.ini;
+  $('fim').disabled = !sel.ini || !$('nome').value.trim();
 }
 
 const GROUPS = [['ad','Adultos',''],['c6','Crianças de 6 anos ou mais','ocupam cama'],['c45','Crianças de 4 a 5 anos','podem dormir no sofá'],['c3','Crianças de até 3 anos','dormem com os pais']];
@@ -275,12 +299,13 @@ function summary(){
   const tight = nights.filter(d => d.livres < need);
   const mx = maxN(); if (nights.length > mx){ el.classList.add('bad'); el.textContent = 'O máximo é ' + mx + (mx === 1 ? ' noite' : ' noites') + ' por família. Escolha uma saída mais cedo.'; btn.disabled = true; return; }
   let t = nights.length + (nights.length === 1 ? ' noite' : ' noites') + ' · ' + total + (total === 1 ? ' pessoa' : ' pessoas') + ', ' + need + (need === 1 ? ' cama' : ' camas') + (sofa ? ' + sofá' : '') + '.';
-  if (tight.length){ el.classList.add('bad'); t += ' Em ' + tight.map(d => fmt(d.date)).join(', ') + ' não tem cama para todos' + ($('col').value === 'Não' ? '. Para vir, você precisa trazer colchão. Se puder trazer, marque abaixo.' : '. Você vai trazer colchão, então pode dar certo. Eu confirmo com vocês.'); }
+  if (tight.length){ el.classList.add('bad'); t += ' Em ' + tight.map(d => fmt(d.date)).join(', ') + ' não tem cama para todos' + ($('col').value === 'Não' ? '. Para vir, você precisa trazer colchão. Se puder trazer, marque acima.' : '. Você vai trazer colchão, então pode dar certo. Eu confirmo com vocês.'); }
   else t += ' Tem lugar! Eu confirmo pelo WhatsApp.';
   el.textContent = t; btn.disabled = !$('nome').value.trim();
 }
 
 function setRange(date){
+  if (!$('nome').value.trim()){ $('detail').textContent = 'Primeiro escreva o nome da família no passo 1.'; $('nome').focus(); return; }
   const d = D.days.find(x => x.date === date); showDetail(date);
   if (!d || d.fechado) return;
   if (!sel.ini || sel.fim || date <= sel.ini){ sel = {ini:date, fim:null}; }
@@ -303,12 +328,12 @@ $('nome').addEventListener('input', () => { if (sel.ini && sel.fim && sel.fim > 
 $('f').addEventListener('submit', e => {
   summary();
   e.preventDefault(); const btn = $('send'); if (btn.disabled) return;
-  const payload = {nome:$('nome').value.trim(), tel:$('tel').value.trim(), chegada:sel.ini, saida:sel.fim, adultos:cnt.ad, c6:cnt.c6, c45:cnt.c45, c3:cnt.c3, colchao:$('col').value, obs:$('obs').value.trim()};
-  const ok = () => { $('f').style.display = 'none'; $('done').style.display = 'block'; $('doneTxt').textContent = payload.nome + ', anotei ' + fmt(payload.chegada) + ' até ' + fmt(payload.saida) + '. Eu confirmo com vocês pelo WhatsApp.'; if (live || remote) api.get(boot, () => {}); };
+  const payload = {nome:$('nome').value.trim(), tel:$('tel').value.trim(), chegada:sel.ini, saida:sel.fim, adultos:cnt.ad, c6:cnt.c6, c45:cnt.c45, c3:cnt.c3, colchao:$('col').value, obs:$('obs').value.trim(), maisDias: $('mais').checked ? 'Sim' : ''};
+  const ok = () => { $('board').style.display = 'none'; $('step3').style.display = 'none'; $('done').style.display = 'block'; $('done').scrollIntoView({block:'center'}); $('doneTxt').textContent = payload.nome + ', anotei ' + fmt(payload.chegada) + ' até ' + fmt(payload.saida) + '. Eu confirmo com vocês pelo WhatsApp.'; if (live || remote) api.get(boot, () => {}); };
   btn.disabled = true; btn.textContent = 'Enviando…';
   api.send(payload, ok, err => { btn.disabled = false; btn.textContent = 'Enviar inscrição'; $('sum').classList.add('bad'); $('sum').textContent = 'Não consegui enviar: ' + (err && err.message ? err.message : 'tente de novo.'); });
 });
-$('again').addEventListener('click', () => { $('f').reset(); sel = {ini:null, fim:null}; cnt = {ad:0,c6:0,c45:0,c3:0}; $('f').style.display = ''; $('done').style.display = 'none'; $('send').textContent = 'Enviar inscrição'; boot(D); });
+$('again').addEventListener('click', () => { const nm = $('nome').value, tl = $('tel').value; $('f').reset(); $('nome').value = nm; $('tel').value = tl; sel = {ini:null, fim:null}; cnt = {ad:0,c6:0,c45:0,c3:0}; $('board').style.display = ''; $('step3').style.display = ''; $('board').scrollIntoView({block:'start'}); $('done').style.display = 'none'; $('send').textContent = 'Enviar inscrição'; boot(D); });
 
 api.get(boot, () => boot(demoData()));
 }

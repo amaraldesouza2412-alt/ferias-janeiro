@@ -101,6 +101,7 @@ function submit(f) {
       num_(f.adultos), num_(f.c6), num_(f.c45), num_(f.c3),
       colchao, txt_(f.obs, 500), 'Pendente'
     ]]);
+    sh.getRange(PRIMEIRA + i, 18).setValue(txt_(f.maisDias, 200));   // coluna R: pedido de mais dias
     SpreadsheetApp.flush();
     return { ok: true };
   } finally {
