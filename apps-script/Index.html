@@ -353,8 +353,8 @@ function setRange(date){
 const RESERVAS = {
   '2027-01-16': ['fran','franciele','ianca','yanca','claudio','marcos'],
   '2027-01-17': ['fran','franciele','ianca','yanca','claudio','marcos'],
-  '2027-01-25': ['erica','thiago','tiago','codogno','silvia','fernanda'],
-  '2027-01-26': ['erica','thiago','tiago','codogno','silvia','fernanda']
+  '2027-01-25': ['erica','thiago','tiago','codogno','silvia','sylvia','andrew','fernanda'],
+  '2027-01-26': ['erica','thiago','tiago','codogno','silvia','sylvia','andrew','fernanda']
 };
 function boot(data){
   if (data.days && data.days.length && !('reservado' in data.days[0])) data.days.forEach(d => { if (RESERVAS[d.date] && !d.fechado){ d.reservado = true; d.liberados = RESERVAS[d.date]; } });
