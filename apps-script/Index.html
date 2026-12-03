@@ -116,7 +116,8 @@ footer{background:var(--sea);color:#fff;text-align:center}
       <div><label for="tel">WhatsApp</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-0000"></div>
     </div>
     <div class="boardhead" style="margin-top:22px"><h2 class="stp"><span>2</span>Escolha as noites</h2><span class="demo" id="demo"></span></div>
-    <p class="limit" id="limit">Escreva o nome da família acima para liberar o calendário.</p>
+    <p class="limit" id="limit">Escreva o nome acima. Depois o calendário aparece com as datas para você.</p>
+    <div id="cal" hidden>
     <div class="grid" id="grid" aria-label="Calendário de noites"></div>
     <div class="legend">
       <span><i style="background:var(--sea)"></i>cama livre</span>
@@ -128,6 +129,7 @@ footer{background:var(--sea);color:#fff;text-align:center}
       <div><label for="fim">Dia que vai embora</label><select id="fim"></select></div>
     </div>
     <p class="explain" id="explica" hidden></p>
+    </div>
   </div>
 
   <div class="cols" style="margin-top:clamp(24px,4vw,48px)">
@@ -228,6 +230,7 @@ function demoData(){
   const used = {'2027-01-15':4,'2027-01-16':6,'2027-01-17':7,'2027-01-22':3,'2027-01-23':7,'2027-01-24':7};
   const shut = ['2027-01-11','2027-01-19','2027-01-20','2027-01-21'];
   for (let i=0;i<18;i++){ days.push({date:s, fechado:shut.includes(s), livres:Math.max(0,7-(used[s]||0)), extras:(used[s]||0)>7?5-((used[s]||0)-7):5, familias:fam[s]||[]}); s = addDay(s,1); }
+  days.forEach(d => { if (d.date === '2027-01-16' || d.date === '2027-01-17'){ d.reservado = true; d.liberados = ['fran','ianca','claudio','marcos']; } });
   return {days, demo:true, limites:{padrao:2, excecoes:[{nome:'flavia',max:18},{nome:'ricardo',max:1},{nome:'joao',max:1}]}};
 }
 
@@ -236,8 +239,18 @@ function maxN(){ const L = (D && D.limites) || {padrao:2, excecoes:[]}; const n 
 let D = null, sel = {ini:null, fim:null}, cnt = {ad:0, c6:0, c45:0, c3:0};
 const $ = id => document.getElementById(id);
 
+const casa = (d, n) => (d.liberados || []).some(x => x && n.includes(x));
+function blocked(d){
+  if (d.fechado) return true;
+  const n = norm($('nome').value);
+  if (!n) return true;
+  // quem está numa lista de reserva vê só as noites reservadas para ele
+  if (D.days.some(x => x.reservado && casa(x, n))) return !(d.reservado && casa(d, n));
+  return !!d.reservado;
+}
+
 function status(d){
-  if (d.fechado) return ['shut','Indisponível'];
+  if (blocked(d)) return ['shut','Indisponível'];
   if (d.livres >= 3) return ['ok', d.livres + ' livres'];
   if (d.livres > 0) return ['few', d.livres === 1 ? '1 livre' : '2 livres'];
   if (d.extras > 0) return ['mat','Traga colchão'];
@@ -251,15 +264,16 @@ function renderGrid(){
   h += D.days.map(d => {
     const [cls, txt] = status(d); const n = pd(d.date).getDate();
     const inR = sel.ini && d.date >= sel.ini && (sel.fim ? d.date < sel.fim : d.date === sel.ini);
-    const beds = d.fechado ? '' : '<div class="beds" aria-hidden="true">' + '<i class="f"></i>'.repeat(Math.min(d.livres,11)) + '<i class="x"></i>'.repeat(d.livres===0?Math.min(d.extras,5):0) + '</div>';
-    return '<button type="button" class="day '+cls+(inR?' sel':'')+'" data-d="'+d.date+'" aria-label="'+esc(fmt(d.date)+': '+txt)+'"'+(d.fechado?' aria-disabled="true"':'')+'><span class="n">'+n+'</span><span class="st">'+esc(txt)+'</span>'+beds+'</button>';
+    const beds = blocked(d) ? '' : '<div class="beds" aria-hidden="true">' + '<i class="f"></i>'.repeat(Math.min(d.livres,11)) + '<i class="x"></i>'.repeat(d.livres===0?Math.min(d.extras,5):0) + '</div>';
+    return '<button type="button" class="day '+cls+(inR?' sel':'')+'" data-d="'+d.date+'" aria-label="'+esc(fmt(d.date)+': '+txt)+'"'+(blocked(d)?' aria-disabled="true"':'')+'><span class="n">'+n+'</span><span class="st">'+esc(txt)+'</span>'+beds+'</button>';
   }).join('');
   h += '<div class="day shut" style="cursor:default"><span class="n">29</span><span class="st">Volta</span></div>';
   $('grid').innerHTML = h;
   const named = !!$('nome').value.trim(), lm = $('limit');
-  $('grid').classList.toggle('locked', !named); lm.classList.toggle('wait', !named);
+  $('cal').hidden = !named; lm.classList.toggle('wait', !named);
   $('ini').disabled = !named; if (!named) $('fim').disabled = true;
-  if (!named) lm.textContent = 'Escreva o nome da família acima para liberar o calendário.';
+  if (!named) lm.textContent = 'Escreva o nome acima. Depois o calendário aparece com as datas para você.';
+  else if (D.days.some(x => x.reservado && casa(x, norm($('nome').value)))) lm.textContent = 'Estas são as noites reservadas para você. Toque na chegada e depois na última noite.';
   else { const m = maxN(); lm.textContent = m >= 18 ? 'Você pode escolher o período que quiser.' : 'Você pode ficar até ' + (m + 1) + ' dias (' + m + (m === 1 ? ' noite' : ' noites') + ' dormindo).'; }
   explain();
 }
@@ -268,7 +282,7 @@ function showDetail(date){
   const d = D.days.find(x => x.date === date); if (!d) return;
   const el = $('detail'); el.textContent = '';
   const b = document.createElement('b'); b.textContent = fmt(date) + ' · '; el.appendChild(b);
-  if (d.fechado){ el.append('noite indisponível.'); return; }
+  if (blocked(d)){ el.append('noite indisponível.'); return; }
   const [cls,txt] = status(d);
   if (cls === 'mat') el.append('As camas estão cheias. Ainda tem espaço no chão ou na barraca. Para vir nesta noite, você precisa trazer seu colchão. ');
   else if (cls === 'full') el.append('A casa está cheia. Não tem mais espaço, nem com colchão. ');
@@ -298,7 +312,7 @@ function setCal(p){
 }
 
 function fillSelects(){
-  const open = D.days.filter(d => !d.fechado);
+  const open = D.days.filter(d => !blocked(d));
   $('ini').innerHTML = '<option value="">Escolha</option>' + open.map(d => '<option value="'+d.date+'"'+(d.date===sel.ini?' selected':'')+'>'+esc(fmt(d.date))+'</option>').join('');
   const outs = []; if (sel.ini){ const lim = addDay(sel.ini, maxN()); for (let s = addDay(sel.ini,1); s <= '2027-01-29' && s <= lim; s = addDay(s,1)) outs.push(s); }
   $('fim').innerHTML = '<option value="">Escolha</option>' + outs.map(s => '<option value="'+s+'"'+(s===sel.fim?' selected':'')+'>'+esc(fmt(s))+'</option>').join('');
@@ -315,7 +329,7 @@ function summary(){
   const total = cnt.ad + cnt.c6 + cnt.c45 + cnt.c3, beds = cnt.ad + cnt.c6 + cnt.c45;
   if (!sel.ini || !sel.fim || !total){ el.textContent = 'Escolha as datas e quantas pessoas vão.'; btn.disabled = true; return; }
   const nights = D.days.filter(d => d.date >= sel.ini && d.date < sel.fim);
-  const closed = nights.filter(d => d.fechado);
+  const closed = nights.filter(d => blocked(d));
   if (closed.length){ el.classList.add('bad'); el.textContent = 'Essas datas incluem noite indisponível (' + closed.map(d => fmt(d.date)).join(', ') + '). Escolha outro período.'; btn.disabled = true; return; }
   const sofa = cnt.c45 > 0 ? 1 : 0, need = Math.max(0, beds - sofa);
   const tight = nights.filter(d => d.livres < need);
@@ -329,13 +343,21 @@ function summary(){
 function setRange(date){
   if (!$('nome').value.trim()){ $('detail').textContent = 'Primeiro escreva o nome da família no passo 1.'; $('nome').focus(); return; }
   const d = D.days.find(x => x.date === date); showDetail(date);
-  if (!d || d.fechado) return;
+  if (!d || blocked(d)) return;
   if (!sel.ini || sel.fim || date <= sel.ini){ sel = {ini:date, fim:null}; }
   else { const lim = addDay(sel.ini, maxN()); const f = addDay(date, 1); sel.fim = f > lim ? lim : f; }
   fillSelects(); renderGrid(); summary();
 }
 
+// Reserva de segurança: usada só se o servidor ainda não mandar as reservas
+const RESERVAS = {
+  '2027-01-16': ['fran','franciele','ianca','yanca','claudio','marcos'],
+  '2027-01-17': ['fran','franciele','ianca','yanca','claudio','marcos'],
+  '2027-01-25': ['erica','thiago','tiago','codogno','silvia','fernanda'],
+  '2027-01-26': ['erica','thiago','tiago','codogno','silvia','fernanda']
+};
 function boot(data){
+  if (data.days && data.days.length && !('reservado' in data.days[0])) data.days.forEach(d => { if (RESERVAS[d.date] && !d.fechado){ d.reservado = true; d.liberados = RESERVAS[d.date]; } });
   D = data; $('demo').textContent = data.demo ? 'Dados de exemplo: a versão publicada mostra as inscrições reais.' : '';
   renderGrid(); fillSelects(); renderPeople(); summary();
 }
@@ -345,7 +367,7 @@ $('people').addEventListener('click', e => { const b = e.target.closest('button[
 $('ini').addEventListener('change', e => { sel = {ini:e.target.value || null, fim:null}; fillSelects(); renderGrid(); summary(); });
 $('fim').addEventListener('change', e => { sel.fim = e.target.value || null; renderGrid(); summary(); });
 $('col').addEventListener('input', summary);
-$('nome').addEventListener('input', () => { if (sel.ini && sel.fim && sel.fim > addDay(sel.ini, maxN())) sel.fim = addDay(sel.ini, maxN()); fillSelects(); renderGrid(); summary(); });
+$('nome').addEventListener('input', () => { if (sel.ini && sel.fim && sel.fim > addDay(sel.ini, maxN())) sel.fim = addDay(sel.ini, maxN()); if (sel.ini && D.days.some(d => d.date >= sel.ini && d.date < (sel.fim || addDay(sel.ini,1)) && blocked(d))) sel = {ini:null, fim:null}; fillSelects(); renderGrid(); summary(); });
 
 $('f').addEventListener('submit', e => {
   summary();
