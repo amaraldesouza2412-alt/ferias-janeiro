@@ -241,11 +241,12 @@ const $ = id => document.getElementById(id);
 
 const casa = (d, n) => (d.liberados || []).some(x => x && n.includes(x));
 function blocked(d){
-  if (d.fechado) return true;
   const n = norm($('nome').value);
   if (!n) return true;
   // quem está numa lista de reserva vê só as noites reservadas para ele
   if (D.days.some(x => x.reservado && casa(x, n))) return !(d.reservado && casa(d, n));
+  // nomes livres (Configuração B37) veem também os dias fechados, menos os guardados
+  if (d.fechado) return !((D.livres || []).some(x => x && n.includes(x)) && !d.guardado);
   return !!d.reservado;
 }
 
