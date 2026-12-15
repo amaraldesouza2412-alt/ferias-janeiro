@@ -244,7 +244,7 @@ function blocked(d){
   const n = norm($('nome').value);
   if (!n) return true;
   // quem está numa lista de reserva vê só as noites reservadas para ele
-  if (D.days.some(x => x.reservado && casa(x, n))) return !(d.reservado && casa(d, n));
+  if (D.days.some(x => casa(x, n))) return d.fechado || !casa(d, n);
   // nomes livres (Configuração B37) veem também os dias fechados, menos os guardados
   if (d.fechado) return !((D.livres || []).some(x => x && n.includes(x)) && !d.guardado);
   return !!d.reservado;
@@ -274,7 +274,7 @@ function renderGrid(){
   $('cal').hidden = !named; lm.classList.toggle('wait', !named);
   $('ini').disabled = !named; if (!named) $('fim').disabled = true;
   if (!named) lm.textContent = 'Escreva o nome acima. Depois o calendário aparece com as datas para você.';
-  else if (D.days.some(x => x.reservado && casa(x, norm($('nome').value)))) lm.textContent = 'Estas são as noites reservadas para você. Toque na chegada e depois na última noite.';
+  else if (D.days.some(x => casa(x, norm($('nome').value)))) lm.textContent = 'Estas são as noites reservadas para você. Toque na chegada e depois na última noite.';
   else { const m = maxN(); lm.textContent = m >= 18 ? 'Você pode escolher o período que quiser.' : 'Você pode ficar até ' + (m + 1) + ' dias (' + m + (m === 1 ? ' noite' : ' noites') + ' dormindo).'; }
   explain();
 }

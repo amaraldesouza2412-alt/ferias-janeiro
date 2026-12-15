@@ -45,7 +45,7 @@ function getData() {
     const livres = Math.max(0, Number(r[9]) - Number(r[3]) - Number(r[4]) - Number(r[5]) - adultosCasa);
     const familias = ins.filter(i => iso_(i[2]) <= key && iso_(i[3]) > key).map(i => String(i[0]));
     const nomesLib = String(agenda[idx][4] || '').split(',').map(norm_).map(x => x.trim()).filter(Boolean);
-    return { date: key, fechado: r[2] === 'Fechado', guardado: /guardado/i.test(String(agenda[idx][3] || '')), reservado: r[2] === 'Reservado', liberados: r[2] === 'Reservado' ? nomesLib : [], livres: livres, extras: Math.max(0, extrasMax - Number(r[11])), familias: familias };
+    return { date: key, fechado: r[2] === 'Fechado', guardado: /guardado/i.test(String(agenda[idx][3] || '')), reservado: r[2] === 'Reservado', liberados: nomesLib, livres: livres, extras: Math.max(0, extrasMax - Number(r[11])), familias: familias };
   });
   const exc = cfg.getRange('A26:B35').getValues()
     .filter(r => String(r[0]).trim() !== '' && Number(r[1]) > 0)
@@ -95,10 +95,10 @@ function submit(f) {
     const ag = ss.getSheetByName('Agenda').getRange('A5:E22').getValues();
     const n = norm_(nome);
     const liberado = r => String(r[4] || '').split(',').map(x => norm_(x).trim()).filter(Boolean).some(x => n.indexOf(x) >= 0);
-    const temReserva = ag.some(r => r[2] === 'Reservado' && liberado(r));   // quem está numa lista só pode as noites dela
+    const temReserva = ag.some(r => String(r[4] || '').trim() !== '' && liberado(r));   // quem está numa lista só pode as noites dela
     const livre = String(ss.getSheetByName('Configuração').getRange('B37').getValue() || '').split(',').map(x => norm_(x).trim()).filter(Boolean).some(x => n.indexOf(x) >= 0);
     const fechadoPara = r => r[2] === 'Fechado' && !(livre && !/guardado/i.test(String(r[3] || '')));
-    const fechada = ag.find(r => r[0] >= ini && r[0] < fim && (fechadoPara(r) || (temReserva ? !(r[2] === 'Reservado' && liberado(r)) : r[2] === 'Reservado')));
+    const fechada = ag.find(r => r[0] >= ini && r[0] < fim && (fechadoPara(r) || (temReserva ? (r[2] === 'Fechado' || !liberado(r)) : r[2] === 'Reservado')));
     if (fechada) throw new Error('A noite de ' + Utilities.formatDate(fechada[0], TZ, 'dd/MM') + ' está indisponível.');
 
     const sh = ss.getSheetByName('Inscrições');
