@@ -142,10 +142,9 @@ footer{background:var(--sea);color:#fff;text-align:center}
           <div><label for="col">Você vai trazer colchão?</label>
             <select id="col"><option value="Não">Não</option><option value="Solteiro">Sim, de solteiro</option><option value="Casal">Sim, de casal ou inflável de casal</option></select></div>
           <div><label for="obs">Observações</label><textarea id="obs" placeholder="Horário de chegada, restrição alimentar, alguém que precisa de cama só para si…"></textarea></div>
-          <div class="more">
+          <div class="more" id="more" hidden>
             <label class="check"><input type="checkbox" id="mais"> Quero ficar mais dias</label>
             <p class="hint">Marque se gostaria de ficar mais tempo. Depois eu vejo e combino com você.</p>
-            <p class="hint">Vai voltar em outro dia? Depois de enviar, toque em "Fazer outra inscrição".</p>
           </div>
           <div class="sum" id="sum">Escolha as datas e quantas pessoas vão.</div>
           <button class="send" id="send" type="submit" disabled>Enviar inscrição</button>
@@ -271,10 +270,11 @@ function renderGrid(){
   h += '<div class="day shut" style="cursor:default"><span class="n">29</span><span class="st">Volta</span></div>';
   $('grid').innerHTML = h;
   const named = !!$('nome').value.trim(), lm = $('limit');
-  $('cal').hidden = !named; lm.classList.toggle('wait', !named);
+  $('cal').hidden = !named;
+  $('more').hidden = !norm($('nome').value).includes('marcos'); lm.classList.toggle('wait', !named);
   $('ini').disabled = !named; if (!named) $('fim').disabled = true;
   if (!named) lm.textContent = 'Escreva o nome acima. Depois o calendário aparece com as datas para você.';
-  else if (D.days.some(x => casa(x, norm($('nome').value)))) lm.textContent = 'Estas são as noites reservadas para você. Toque na chegada e depois na última noite.';
+  else if (D.days.some(x => casa(x, norm($('nome').value)))) lm.textContent = 'Estas são as noites reservadas para você. Sugestão: chegue no sábado e vá embora na segunda.';
   else { const m = maxN(); lm.textContent = m >= 18 ? 'Você pode escolher o período que quiser.' : 'Você pode ficar até ' + (m + 1) + ' dias (' + m + (m === 1 ? ' noite' : ' noites') + ' dormindo).'; }
   explain();
 }
@@ -371,7 +371,7 @@ $('nome').addEventListener('input', () => { if (sel.ini && sel.fim && sel.fim > 
 $('f').addEventListener('submit', e => {
   summary();
   e.preventDefault(); const btn = $('send'); if (btn.disabled) return;
-  const payload = {nome:$('nome').value.trim(), tel:$('tel').value.trim(), chegada:sel.ini, saida:sel.fim, adultos:cnt.ad, c6:cnt.c6, c45:cnt.c45, c3:cnt.c3, colchao:$('col').value, obs:$('obs').value.trim(), maisDias: $('mais').checked ? 'Sim' : ''};
+  const payload = {nome:$('nome').value.trim(), tel:$('tel').value.trim(), chegada:sel.ini, saida:sel.fim, adultos:cnt.ad, c6:cnt.c6, c45:cnt.c45, c3:cnt.c3, colchao:$('col').value, obs:$('obs').value.trim(), maisDias: (!$('more').hidden && $('mais').checked) ? 'Sim' : ''};
   const ok = () => { $('board').style.display = 'none'; $('step3').style.display = 'none'; $('done').style.display = 'block'; $('done').scrollIntoView({block:'center'}); $('doneTxt').textContent = payload.nome + ', anotei ' + fmt(payload.chegada) + ' até ' + fmt(payload.saida) + '. Eu confirmo com vocês pelo WhatsApp.'; setCal(payload); if (live || remote) api.get(boot, () => {}); };
   btn.disabled = true; btn.textContent = 'Enviando…';
   api.send(payload, ok, err => { btn.disabled = false; btn.textContent = 'Enviar inscrição'; $('sum').classList.add('bad'); $('sum').textContent = 'Não consegui enviar: ' + (err && err.message ? err.message : 'tente de novo.'); });
